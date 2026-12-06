@@ -1,0 +1,17 @@
+import type { MetadataRoute } from "next";
+
+export default function robots(): MetadataRoute.Robots {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://grafene.in";
+
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: ["/", "/profile"],
+        disallow: ["/api/", "/auth/"],
+      },
+    ],
+    sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
+  };
+}
