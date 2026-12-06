@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { GrafeneLogo } from "@/components/ui/GrafeneLogo";
 import { Button } from "@/components/ui/Button";
@@ -54,12 +55,21 @@ export const Footer: React.FC = () => {
 
       {/* Bottom Bar */}
       <div className="relative z-10">
-        <div className="mx-auto flex max-w-6xl items-center px-6 pb-12">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 pb-12">
           <div className="flex items-center gap-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
             <GrafeneLogo size="sm" />
             <span className="text-xs font-medium text-zinc-200">
               &copy; {new Date().getFullYear()} Grafene
             </span>
+          </div>
+
+          <div className="flex items-center gap-5 text-xs font-medium text-zinc-200 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            <Link href="/privacy" className="hover:text-[#FF4B33] transition-colors">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-[#FF4B33] transition-colors">
+              Terms
+            </Link>
           </div>
         </div>
       </div>
