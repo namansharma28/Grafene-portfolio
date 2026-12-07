@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { motion } from "framer-motion";
@@ -26,6 +26,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/Button";
 import GradientASCII from "@/components/ui/GradientASCII";
+import { ImageCropUploader } from "@/components/ui/ImageCropUploader";
 
 const GRAVITAS_URL = process.env.NEXT_PUBLIC_GRAVITAS_URL || "https://gravitas.grafene.in";
 const TEAMLANE_URL = process.env.NEXT_PUBLIC_TEAMLANE_URL || "https://teamlane.grafene.in";
@@ -82,8 +83,6 @@ export default function ProfilePage() {
   });
   const [savingPassword, setSavingPassword] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -181,31 +180,21 @@ export default function ProfilePage() {
     }
   };
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingAvatar(true);
+  const handleAvatarUpload = async (file: File) => {
     setProfileMsg(null);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/profile/avatar", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
-        setProfileMsg({ type: "err", text: data.error || "Failed to upload avatar." });
-      } else {
-        setProfile((prev) => (prev ? { ...prev, image: data.url } : prev));
-        setProfileMsg({ type: "ok", text: "Avatar updated via cdn.grafene.in." });
-      }
-    } catch {
-      setProfileMsg({ type: "err", text: "Network error while uploading avatar." });
-    } finally {
-      setUploadingAvatar(false);
-      e.target.value = "";
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch("/api/profile/avatar", {
+      method: "POST",
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok || !data.url) {
+      setProfileMsg({ type: "err", text: data.error || "Failed to upload avatar." });
+      return;
     }
+    setProfile((prev) => (prev ? { ...prev, image: data.url } : prev));
+    setProfileMsg({ type: "ok", text: "Avatar updated via cdn.grafene.in." });
   };
 
   const displayName = profile?.name || session?.user?.name || "Grafene Member";
@@ -333,27 +322,22 @@ export default function ProfilePage() {
                       </div>
                     )}
 
-                    <input
-                      ref={avatarInputRef}
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/gif"
-                      onChange={handleAvatarChange}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      disabled={uploadingAvatar}
-                      onClick={() => avatarInputRef.current?.click()}
-                      title="Upload avatar"
-                      aria-label="Upload avatar"
-                      className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-zinc-700 bg-[#09090b] text-zinc-200 shadow-lg transition-colors hover:border-[#FF4B33] hover:text-[#FF4B33] disabled:opacity-50 cursor-pointer"
+                    <ImageCropUploader
+                      aspectRatio={1}
+                      circularCrop
+                      maxOutputWidth={512}
+                      title="Crop Profile Avatar"
+                      onUpload={handleAvatarUpload}
                     >
-                      {uploadingAvatar ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
+                      <button
+                        type="button"
+                        title="Crop & upload avatar"
+                        aria-label="Crop and upload avatar"
+                        className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-zinc-700 bg-[#09090b] text-zinc-200 shadow-lg transition-colors hover:border-[#FF4B33] hover:text-[#FF4B33] cursor-pointer"
+                      >
                         <Camera className="h-3.5 w-3.5" />
-                      )}
-                    </button>
+                      </button>
+                    </ImageCropUploader>
                   </div>
 
                   <div className="space-y-1.5">

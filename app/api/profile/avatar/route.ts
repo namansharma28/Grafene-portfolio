@@ -51,6 +51,12 @@ export async function POST(request: Request) {
     const client = await clientPromise;
     const db = client.db(DB_NAME);
 
+    // Fetch existing user to clean up previous CDN avatar if any
+    const existing = await db.collection("users").findOne(
+      { email },
+      { projection: { image: 1 } }
+    );
+
     await db.collection("users").updateOne(
       { email },
       {
@@ -60,6 +66,17 @@ export async function POST(request: Request) {
         },
       }
     );
+
+    const oldImage = typeof existing?.image === "string" ? existing.image : "";
+    if (oldImage.startsWith(`${CDN_URL}/`) && oldImage !== cdnData.url) {
+      const oldKey = oldImage.slice(`${CDN_URL}/`.length).split("?")[0];
+      if (oldKey) {
+        fetch(`${CDN_URL}/${oldKey}`, {
+          method: "DELETE",
+          headers: { "X-Grafene-Key": cdnKey },
+        }).catch((err) => console.warn("Failed to delete old CDN avatar:", err));
+      }
+    }
 
     return NextResponse.json({ url: cdnData.url });
   } catch (error) {
