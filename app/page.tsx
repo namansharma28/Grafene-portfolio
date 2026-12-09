@@ -5,6 +5,7 @@ import { OrganizationSection } from "@/components/OrganizationSection";
 import { FAQSection } from "@/components/FAQSection";
 import { Footer } from "@/components/Footer";
 import { AmbientEffects } from "@/components/ui/AmbientEffects";
+import { HomeExperience } from "@/components/HomeExperience";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -28,15 +29,17 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
       />
-      <AmbientEffects />
-      <Navbar />
-      <main className="flex-1">
-        <Hero />
-        <EcosystemSection />
-        <OrganizationSection />
-        <FAQSection />
-      </main>
-      <Footer />
+      <HomeExperience>
+        <AmbientEffects />
+        <Navbar />
+        <main className="flex-1">
+          <Hero />
+          <EcosystemSection />
+          <OrganizationSection />
+          <FAQSection />
+        </main>
+        <Footer />
+      </HomeExperience>
     </div>
   );
 }
